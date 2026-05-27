@@ -25,11 +25,12 @@ function main(){
     const canvas = document.querySelector('#c');
     const renderer = new THREE.WebGLRenderer({antialias: true, canvas});
     renderer.setClearColor(new THREE.Color("rgb(20, 40, 60)"), 1);
+    renderer.shadowMap.enabled = true;
 
     const fov = 75;
     const aspect = canvas.clientWidth / canvas.clientHeight;
     const near = 0.1;
-    const far = 20;
+    const far = 100;
     const camera = new THREE.PerspectiveCamera(fov, aspect, near, far);
     camera.position.z = 4;
     camera.position.y = 2; 
@@ -37,7 +38,7 @@ function main(){
 
     const scene = new THREE.Scene();
 
-    scene.background = new THREE.Color(0xffffff); 
+    scene.background = new THREE.Color(0xefefef); 
 
     // INITIAL SCENE
     const textureLoader = new THREE.TextureLoader();
@@ -73,12 +74,27 @@ function main(){
         roughness: 0.2,
     });
 
+    const material3 = new THREE.MeshStandardMaterial({
+        color: 0x000000,
+        emissive: 0xffffff,
+        emissiveIntensity: 1.0,
+    });
+
     const sphere1 = new THREE.Mesh(geometry1, material1);
+    sphere1.castShadow = true;
+    sphere1.receiveShadow = true;
     //scene.add(sphere1);
 
     const sphere2 = new THREE.Mesh(geometry2, material2);
     sphere2.position.set(0,0,0);
+    sphere2.castShadow = true;
+    sphere2.receiveShadow = true;
     //scene.add(sphere2);
+
+    const sphere3 = new THREE.Mesh(geometry2, material3);
+    sphere3.castShadow = true;
+    sphere3.position.set(10,10,10);
+    scene.add(sphere3);
 
     const group = new THREE.Group();
     group.add( sphere1 );
@@ -90,13 +106,15 @@ function main(){
     var distance = 1000;
     const light = new THREE.PointLight(color, intensity, distance);
     light.position.set(0, 0, 0);
+    light.castShadow = true;
     scene.add(light);
 
-    const ambient_light = new THREE.AmbientLight( 0x606060 ); // soft white light
-    scene.add(ambient_light);
+    const ambientLight = new THREE.AmbientLight( 0xE6E6E6 );
+    scene.add(ambientLight);
 
-    const hlight = new THREE.HemisphereLight( 0xffffbb, 0x080820, 1 );
-    scene.add( hlight );
+    const dirLight = new THREE.DirectionalLight( 0xE6E6E6, 0.3);
+    dirLight.position.set(10, 10, 10);
+    scene.add(dirLight);
 
     const controls = new OrbitControls(camera, renderer.domElement);
 
@@ -128,7 +146,6 @@ function main(){
 
         // next frame request       
         requestAnimationFrame(render);
-        
     }
     
     let stats = new Stats();
